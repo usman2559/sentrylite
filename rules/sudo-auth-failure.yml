@@ -1,0 +1,10 @@
+id: sudo-auth-failure
+title: Repeated Sudo Authentication Failures
+severity: high
+mitre_id: T1548
+match:
+  pattern: 'sudo.*authentication failure'
+  extract_ip: false
+threshold:
+  count: 3
+  window_seconds: 300

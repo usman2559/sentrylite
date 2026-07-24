@@ -1,0 +1,10 @@
+id: new-user-created
+title: New User Account Created
+severity: medium
+mitre_id: T1136
+match:
+  pattern: 'new user'
+  extract_ip: false
+threshold:
+  count: 1
+  window_seconds: 60

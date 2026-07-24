@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentryLite — Security Dashboard</title>
+<style>
+  :root {
+    --bg: #05080c; --card: #0d131b; --border: #1c2733;
+    --text-hi: #e6f1f5; --text-low: #7d8b98;
+    --accent: #00e0a4; --warn: #ffb84d; --danger: #ff5470;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text-hi); font-family: 'Courier New', monospace; padding: 24px; }
+  h1 { color: var(--accent); font-size: 1.4rem; }
+  .sub { color: var(--text-low); font-size: 0.85rem; margin-bottom: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .stat .num { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .stat .label { font-size: 0.7rem; color: var(--text-low); text-transform: uppercase; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; font-size: 0.8rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-low); text-transform: uppercase; font-size: 0.7rem; }
+  .sev-high { color: var(--danger); font-weight: 700; }
+  .sev-medium { color: var(--warn); font-weight: 700; }
+  .sev-low { color: var(--text-low); }
+  .empty { color: var(--text-low); padding: 30px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>&gt; sentrylite --dashboard</h1>
+<div class="sub">Lightweight SIEM — real-time detection for small teams</div>
+
+<div class="stats">
+  <div class="stat"><div class="num">{{ stats.total_alerts }}</div><div class="label">Total Alerts</div></div>
+  <div class="stat"><div class="num">{{ stats.total_events }}</div><div class="label">Events Processed</div></div>
+  <div class="stat"><div class="num">{{ stats.by_severity.get('high', 0) }}</div><div class="label">High Severity</div></div>
+  <div class="stat"><div class="num">{{ stats.by_severity.get('medium', 0) }}</div><div class="label">Medium Severity</div></div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Time</th><th>Rule</th><th>Severity</th><th>Source IP</th><th>Matches</th><th>MITRE</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for alert in alerts %}
+    <tr>
+      <td>{{ alert.detected_at[:19] }}</td>
+      <td>{{ alert.rule_title }}</td>
+      <td class="sev-{{ alert.severity }}">{{ alert.severity.upper() }}</td>
+      <td>{{ alert.source_ip or '—' }}</td>
+      <td>{{ alert.match_count }}</td>
+      <td>{{ alert.mitre_id }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">No alerts yet. Run a scan to populate data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>
